@@ -49,6 +49,7 @@ COUNTRY_ROLES = {
     "🇺🇾": "Uruguay",
 }
 
+RULES_CHANNEL_ID = 1557187229133181060
 AUTOROLE_CHANNEL_ID = 1557197785684508733
 
 
@@ -56,7 +57,82 @@ AUTOROLE_CHANNEL_ID = 1557197785684508733
 async def on_ready():
   print(f"¡Cúpula Bot se ha conectado con éxito como {client.user}!")
 
-  # Canal de Autoroles (con el emoji 🍁 y las reacciones de banderas automáticas)
+  # 1. Canal de Reglas
+  rules_channel = client.get_channel(RULES_CHANNEL_ID)
+  if not rules_channel:
+    try:
+      rules_channel = await client.fetch_channel(RULES_CHANNEL_ID)
+    except Exception as e:
+      print(f"No se pudo obtener el canal de reglas: {e}")
+      rules_channel = None
+
+  if rules_channel:
+    messages = [m async for m in rules_channel.history(limit=10)]
+    already_sent = any(
+        m.author == client.user
+        and m.embeds
+        and m.embeds[0].title == "REGLAS DE LA CÚPULA"
+        for m in messages
+    )
+
+    if not already_sent:
+      embed_rules = discord.Embed(
+          title="REGLAS DE LA CÚPULA",
+          description=(
+              "🔹 - Información Básica\n"
+              "> Es importante hacer énfasis que el servidor cuenta con un"
+              " ambiente y humor bastante característico de nuestra comunidad"
+              " en La Cúpula, por lo tanto el staff del servidor aplica"
+              " sanciones de acuerdo a una evaluación y contexto de cualquier"
+              " situación particular.\n\n"
+              "🔹 - Respeto\n"
+              "> ・El servidor cuenta con una forma de ser y humor que puede"
+              " rozar la falta de respeto, sin embargo, una falta de respeto no"
+              " consensuada, cualquier tipo de amenaza, acoso, toxicidad,"
+              " difamación, discriminación de cualquier tipo entre otros hacia"
+              " un usuario no está permitido y se sancionará de manera"
+              " correspondiente.\n"
+              "> ・No esta permitido acosar a nadie usando la foto de perfil o"
+              " enviando fotos privadas de los usuarios, en caso de hacerlo se"
+              " procederá con una sanción respectiva.\n\n"
+              "🔹 - Spam/Flood/Scam\n"
+              "> ・No se permite ningún tipo de Spam/Flood/Scam en el"
+              " servidor.\n"
+              "> ・Se considera Spam cualquier tipo de promoción ya sea de una"
+              " red social o link para la promoción del mismo que no este"
+              " relacionado con el servidor, también aplica si se le hace por"
+              " MD a un usuario.\n"
+              "> ・Se considera Flood la repetición de más de 5 veces un"
+              " mensaje en el servidor, ya sea un emote o texto.\n"
+              "> ・Se considera Scam cualquier tipo de estafa (Esta da una"
+              " sanción permanente sin posibilidad de apelación)\n\n"
+              "🔹 - Contenido NSFW +18\n"
+              "> ・Esta totalmente prohibido enviar cualquier tipo de contenido"
+              " multimedia de carácter NSFW +18, obsceno o gore, en caso de"
+              " hacerlo será baneo permanente sin posibilidad de apelación."
+              " También aplica ponerse de perfil fotos de este mismo"
+              " carácter.\n\n"
+              "🔹 - Staff\n"
+              "> ・ Es importante respetar al staff del servidor, no solo porque"
+              " son los que mantienen la sana convivencia en el mismo, sino"
+              " porque son los que tienen la autoridad y hacen que la comunidad"
+              " cada vez crezca más.\n\n"
+              "🔹 - Transmisiones y Eventos\n"
+              "> ・Durante las transmisiones en vivo de Rob Run en El Estadio,"
+              " se prohíbe el spam masivo y la toxicidad excesiva que arruine"
+              " la experiencia de los demás.\n"
+              "> ・Queda estrictamente prohibido compartir enlaces maliciosos o"
+              " retransmitir contenido ilegal no autorizado en los canales de"
+              " voz o de escenario.\n"
+              "> ・Mantener el orden en la Pantalla Gigante y respetar turnos"
+              " cuando se habilite la participación de la comunidad."
+          ),
+          color=0xFFB300,
+      )
+      await rules_channel.send(embed=embed_rules)
+      print("¡Mensaje de reglas enviado con éxito!")
+
+  # 2. Canal de Autoroles (con el emoji 🍁 y las reacciones de banderas automáticas)
   autorole_channel = client.get_channel(AUTOROLE_CHANNEL_ID)
 
   if autorole_channel:
