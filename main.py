@@ -10,7 +10,7 @@ app = Flask("")
 
 @app.route("/")
 def home():
-  return "¡BunkerBot está en línea y funcionando!"
+  return "¡Cúpula Bot está en línea y funcionando!"
 
 
 def run_web():
@@ -54,50 +54,20 @@ AUTOROLE_CHANNEL_ID = 1557197785684508733
 
 @client.event
 async def on_ready():
-  print(f"¡BunkerBot se ha conectado con éxito como {client.user}!")
+  print(f"¡Cúpula Bot se ha conectado con éxito como {client.user}!")
 
-  # 1. Canal de información de roles
-  INFO_CHANNEL_ID = 1557188730853531718
-  info_channel = client.get_channel(INFO_CHANNEL_ID)
-
-  if info_channel:
-    messages = [m async for m in info_channel.history(limit=5)]
-    if not any(
-        m.author == client.user and "Información de Roles" in str(m.embeds)
-        for m in messages
-    ):
-      embed_info = discord.Embed(
-          title="🛡️┃ Información de Roles",
-          description="""**Roles de Nivel**
-En este apartado podrás encontrar la información de los roles del servidor que se te otorgan mediante vas subiendo de nivel (siendo activo en el chat), junto a los beneficios que estos llevan. Si tienes alguna duda extra puedes abrir un ticket en el canal de <#1557200977457709129>
-El bot de nivelación que se utiliza es <@437808476106784770>, el prefijo que se utiliza es /, para poder ver tu nivel solo usa /rank en el canal de <#1557199769854812240>
-
-🔹 **Nivel 10**
-> ・Podrás enviar imágenes por <#1557199455537729546>
-
-🔹 **Nivel 100**
-> ・Tendrás acceso a un canal de texto y voz privados (VIP)
-
-**Booster**
-Beneficios que adquieres al boostear el servidor, reclámalos en <#1557200977457709129>
-> ・Color personalizados VIP o normal.
-> ・Canal de texto y voz privado.
-> ・Enviar multimedia por todos los canales del servidor.
-> ・Subir 5 niveles en el servidor.
-> ・Participar en <#1557566930511073380>""",
-          color=0xFFB300,
-      )
-      await info_channel.send(embed=embed_info)
-      print("¡Mensaje de información de roles enviado!")
-
-  # 2. Canal de Autoroles (con el emoji 🍁 y las reacciones de banderas automáticas)
+  # Canal de Autoroles (con el emoji 🍁 y las reacciones de banderas automáticas)
   autorole_channel = client.get_channel(AUTOROLE_CHANNEL_ID)
 
   if autorole_channel:
     messages = [m async for m in autorole_channel.history(limit=5)]
     autorole_msg = None
     for m in messages:
-      if m.author == client.user and m.embeds and "ELIGE TU PAÍS" in m.embeds[0].title:
+      if (
+          m.author == client.user
+          and m.embeds
+          and "ELIGE TU PAÍS" in m.embeds[0].title
+      ):
         autorole_msg = m
         break
 
